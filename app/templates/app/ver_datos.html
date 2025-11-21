@@ -1,0 +1,158 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Ver Datos - {{ dataset.nombre }}{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- Breadcrumb -->
+    <nav class="flex mb-6" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-1 md:space-x-3">
+            <li class="inline-flex items-center">
+                <a href="{% url 'index' %}" class="inline-flex items-center text-gray-700 hover:text-indigo-600 transition">
+                    <i class="fas fa-home mr-2"></i>
+                    Inicio
+                </a>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                    <a href="{% url 'analizar_dataset' dataset.pk %}" class="text-gray-700 hover:text-indigo-600 transition">
+                        Análisis
+                    </a>
+                </div>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                    <span class="text-gray-500">Ver Datos</span>
+                </div>
+            </li>
+        </ol>
+    </nav>
+    
+    <!-- Header -->
+    <div class="mb-6">
+        <h1 class="text-4xl font-bold text-gray-800 mb-2 flex items-center space-x-3">
+            <i class="fas fa-eye text-cyan-600"></i>
+            <span>Datos Originales</span>
+        </h1>
+        <h3 class="text-2xl text-gray-600">{{ dataset.nombre }}</h3>
+    </div>
+
+    <!-- Dataset Card -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-8">
+        <div class="bg-gradient-to-r from-cyan-500 to-blue-600 text-white px-6 py-4">
+            <h2 class="text-2xl font-bold flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-list-ol"></i>
+                    <span>Dataset Completo</span>
+                </div>
+                <span class="bg-white text-cyan-600 px-4 py-1 rounded-full text-lg font-bold">
+                    {{ datos|length }} datos
+                </span>
+            </h2>
+        </div>
+        <div class="p-6">
+            <div class="mb-4">
+                <span class="font-semibold text-gray-700">Tipo de entrada:</span>
+                <span class="inline-flex items-center space-x-1 ml-2 bg-gray-200 text-gray-800 px-3 py-1 rounded-full text-sm font-medium">
+                    {% if dataset.tipo_entrada == 'manual' %}
+                        <i class="fas fa-keyboard"></i>
+                        <span>Manual</span>
+                    {% else %}
+                        <i class="fas fa-file-csv"></i>
+                        <span>CSV</span>
+                    {% endif %}
+                </span>
+            </div>
+            
+            {% if datos %}
+                <!-- Vista en tabla -->
+                <div class="overflow-x-auto" style="max-height: 500px;">
+                    <table class="w-full border-collapse">
+                        <thead class="sticky top-0 bg-gray-800 text-white">
+                            <tr>
+                                <th class="px-4 py-3 text-center border border-gray-700" style="width: 100px;">#</th>
+                                <th class="px-4 py-3 text-center border border-gray-700">Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            {% for dato in datos %}
+                            <tr class="{% cycle 'bg-white' 'bg-gray-50' %} hover:bg-cyan-50 transition">
+                                <td class="px-4 py-2 text-center border border-gray-200 font-semibold text-gray-700">{{ forloop.counter }}</td>
+                                <td class="px-4 py-2 text-right border border-gray-200 font-mono text-gray-900">{{ dato }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <hr class="my-6 border-gray-300">
+                
+                <!-- Vista en texto (para copiar fácilmente) -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h6 class="text-lg font-bold text-gray-800 flex items-center space-x-2">
+                            <i class="fas fa-code text-gray-600"></i>
+                            <span>Datos en formato texto</span>
+                        </h6>
+                        <button onclick="copiarDatos()" 
+                                class="inline-flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-semibold transition btn-hover shadow-md">
+                            <i class="fas fa-clipboard"></i>
+                            <span>Copiar</span>
+                        </button>
+                    </div>
+                    <textarea id="datosTexto" 
+                              class="w-full p-4 border-2 border-gray-300 rounded-lg font-mono text-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 transition" 
+                              rows="8" 
+                              readonly>{% for dato in datos %}{{ dato }}{% if not forloop.last %}, {% endif %}{% endfor %}</textarea>
+                </div>
+            {% else %}
+                <div class="bg-yellow-50 border-l-4 border-yellow-500 rounded-r-lg p-4 flex items-center space-x-3">
+                    <i class="fas fa-exclamation-triangle text-2xl text-yellow-500"></i>
+                    <span class="text-yellow-800 font-medium">No hay datos disponibles</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex flex-wrap gap-3">
+        <a href="{% url 'analizar_dataset' dataset.pk %}" 
+           class="inline-flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-semibold transition btn-hover shadow-md">
+            <i class="fas fa-arrow-left"></i>
+            <span>Volver al Análisis</span>
+        </a>
+        <a href="{% url 'index' %}" 
+           class="inline-flex items-center space-x-2 bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-semibold transition btn-hover shadow-md">
+            <i class="fas fa-home"></i>
+            <span>Ir al Inicio</span>
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copiarDatos() {
+    const textarea = document.getElementById('datosTexto');
+    textarea.select();
+    textarea.setSelectionRange(0, 99999); // Para móviles
+    
+    navigator.clipboard.writeText(textarea.value).then(() => {
+        // Crear notificación temporal
+        const notification = document.createElement('div');
+        notification.className = 'fixed top-20 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in';
+        notification.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Datos copiados al portapapeles';
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+    }).catch(err => {
+        console.error('Error al copiar:', err);
+        alert('Error al copiar los datos');
+    });
+}
+</script>
+{% endblock %}

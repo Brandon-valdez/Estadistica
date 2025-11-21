@@ -1,0 +1,297 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Cargar Archivo PDF{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- Breadcrumb -->
+    <nav class="flex mb-6" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-1 md:space-x-3">
+            <li class="inline-flex items-center">
+                <a href="{% url 'index' %}" class="inline-flex items-center text-gray-700 hover:text-indigo-600 transition">
+                    <i class="fas fa-home mr-2"></i>
+                    Inicio
+                </a>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                    <a href="{% url 'seleccionar_tipo' %}" class="text-gray-700 hover:text-indigo-600 transition">
+                        Seleccionar Tipo
+                    </a>
+                </div>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                    <span class="text-gray-500">Cargar PDF</span>
+                </div>
+            </li>
+        </ol>
+    </nav>
+    
+    <!-- Header -->
+    <div class="mb-8 text-center">
+        <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-file-pdf text-red-600"></i>
+            Cargar Archivo PDF
+        </h1>
+        <p class="text-xl text-gray-600">
+            Sube un archivo PDF que contenga números (tablas o texto)
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Formulario Principal -->
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="bg-gradient-to-r from-red-600 to-pink-600 text-white px-6 py-4">
+                    <h2 class="text-2xl font-bold flex items-center space-x-2">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>Formulario de Carga</span>
+                    </h2>
+                </div>
+                <div class="p-6">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Nombre del Dataset -->
+                        <div class="mb-6">
+                            <label for="{{ form.nombre.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
+                                {{ form.nombre.label }} <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" 
+                                   name="{{ form.nombre.name }}" 
+                                   id="{{ form.nombre.id_for_label }}"
+                                   value="{{ form.nombre.value|default:'' }}"
+                                   class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-red-500 focus:ring focus:ring-red-200 transition"
+                                   placeholder="Ej: Datos de PDF 2025">
+                            {% if form.nombre.errors %}
+                                <p class="mt-2 text-sm text-red-600">{{ form.nombre.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Descripción -->
+                        <div class="mb-6">
+                            <label for="{{ form.descripcion.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
+                                {{ form.descripcion.label }}
+                            </label>
+                            <textarea name="{{ form.descripcion.name }}" 
+                                      id="{{ form.descripcion.id_for_label }}"
+                                      rows="3"
+                                      class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-red-500 focus:ring focus:ring-red-200 transition"
+                                      placeholder="Describe el contenido del archivo PDF...">{{ form.descripcion.value|default:'' }}</textarea>
+                            {% if form.descripcion.errors %}
+                                <p class="mt-2 text-sm text-red-600">{{ form.descripcion.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        
+                        <hr class="my-6 border-gray-300">
+                        
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center space-x-2">
+                            <i class="fas fa-file-pdf text-red-600"></i>
+                            <span>Archivo PDF</span>
+                        </h3>
+                        
+                        <!-- Archivo PDF -->
+                        <div class="mb-6">
+                            <label for="{{ form.archivo_pdf.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
+                                {{ form.archivo_pdf.label }} <span class="text-red-500">*</span>
+                            </label>
+                            <div class="flex items-center justify-center w-full">
+                                <label for="{{ form.archivo_pdf.id_for_label }}" 
+                                       class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition">
+                                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-2"></i>
+                                        <p class="mb-2 text-sm text-gray-500">
+                                            <span class="font-semibold">Click para seleccionar archivo</span> o arrastra aquí
+                                        </p>
+                                        <p class="text-xs text-gray-500">PDF (Max. 10MB)</p>
+                                    </div>
+                                    <input type="file" 
+                                           name="{{ form.archivo_pdf.name }}" 
+                                           id="{{ form.archivo_pdf.id_for_label }}"
+                                           accept=".pdf"
+                                           class="hidden"
+                                           onchange="updateFileName(this)">
+                                </label>
+                            </div>
+                            <p id="fileName" class="mt-2 text-sm text-gray-600"></p>
+                            <p class="mt-1 text-sm text-gray-500">{{ form.archivo_pdf.help_text }}</p>
+                            {% if form.archivo_pdf.errors %}
+                                <p class="mt-2 text-sm text-red-600">{{ form.archivo_pdf.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        
+                        <hr class="my-6 border-gray-300">
+                        
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center space-x-2">
+                            <i class="fas fa-cog text-red-600"></i>
+                            <span>Configuración de Intervalos</span>
+                        </h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <!-- Método de Intervalos -->
+                            <div>
+                                <label for="{{ form.metodo_intervalos.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
+                                    {{ form.metodo_intervalos.label }}
+                                </label>
+                                <select name="{{ form.metodo_intervalos.name }}" 
+                                        id="{{ form.metodo_intervalos.id_for_label }}"
+                                        class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-red-500 focus:ring focus:ring-red-200 transition">
+                                    {% for value, text in form.metodo_intervalos.field.choices %}
+                                        <option value="{{ value }}" {% if form.metodo_intervalos.value == value %}selected{% endif %}>{{ text }}</option>
+                                    {% endfor %}
+                                </select>
+                                {% if form.metodo_intervalos.errors %}
+                                    <p class="mt-2 text-sm text-red-600">{{ form.metodo_intervalos.errors.0 }}</p>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Número de Intervalos -->
+                            <div>
+                                <label for="{{ form.num_intervalos.id_for_label }}" class="block text-sm font-bold text-gray-700 mb-2">
+                                    {{ form.num_intervalos.label }}
+                                </label>
+                                <input type="number" 
+                                       name="{{ form.num_intervalos.name }}" 
+                                       id="{{ form.num_intervalos.id_for_label }}"
+                                       value="{{ form.num_intervalos.value|default:'' }}"
+                                       min="2"
+                                       class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-red-500 focus:ring focus:ring-red-200 transition"
+                                       placeholder="5">
+                                <p class="mt-1 text-sm text-gray-500">Solo se usa si seleccionas "Manual"</p>
+                                {% if form.num_intervalos.errors %}
+                                    <p class="mt-2 text-sm text-red-600">{{ form.num_intervalos.errors.0 }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        {% if form.non_field_errors %}
+                            <div class="bg-red-50 border-l-4 border-red-500 rounded-r-lg p-4 mb-6">
+                                <p class="text-red-800">{{ form.non_field_errors.0 }}</p>
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Botones de Acción -->
+                        <div class="flex flex-col sm:flex-row gap-3 justify-end">
+                            <a href="{% url 'seleccionar_tipo' %}" 
+                               class="inline-flex items-center justify-center space-x-2 bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-semibold transition btn-hover shadow-md">
+                                <i class="fas fa-arrow-left"></i>
+                                <span>Volver</span>
+                            </a>
+                            <button type="submit" 
+                                    class="inline-flex items-center justify-center space-x-2 bg-gradient-to-r from-red-600 to-pink-600 text-white px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition btn-hover shadow-lg">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Subir y Crear Dataset</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Panel de Ayuda -->
+        <div class="lg:col-span-1">
+            <div class="bg-gradient-to-br from-red-50 to-pink-50 rounded-xl shadow-lg overflow-hidden sticky top-24">
+                <div class="bg-gradient-to-r from-red-600 to-pink-600 text-white px-6 py-4">
+                    <h3 class="text-xl font-bold flex items-center space-x-2">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>Ayuda</span>
+                    </h3>
+                </div>
+                <div class="p-6 space-y-6">
+                    <div>
+                        <h4 class="font-bold text-gray-800 mb-3 flex items-center space-x-2">
+                            <i class="fas fa-file-pdf text-red-600"></i>
+                            <span>Formato del Archivo</span>
+                        </h4>
+                        <p class="text-sm text-gray-600 mb-2">Tu archivo PDF debe:</p>
+                        <ul class="space-y-1 text-sm text-gray-600">
+                            <li class="flex items-center space-x-2">
+                                <i class="fas fa-check text-red-500"></i>
+                                <span>Tener extensión .pdf</span>
+                            </li>
+                            <li class="flex items-center space-x-2">
+                                <i class="fas fa-check text-red-500"></i>
+                                <span>Contener números en texto (no imágenes)</span>
+                            </li>
+                            <li class="flex items-center space-x-2">
+                                <i class="fas fa-check text-red-500"></i>
+                                <span>Tamaño máximo: 10MB</span>
+                            </li>
+                            <li class="flex items-center space-x-2">
+                                <i class="fas fa-check text-red-500"></i>
+                                <span>Texto extraíble (no escaneado)</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <hr class="border-gray-300">
+                    
+                    <div>
+                        <h4 class="font-bold text-gray-800 mb-3 flex items-center space-x-2">
+                            <i class="fas fa-search text-red-600"></i>
+                            <span>Extracción de Datos</span>
+                        </h4>
+                        <p class="text-sm text-gray-600 mb-2">
+                            El sistema intentará extraer automáticamente números de:
+                        </p>
+                        <ul class="space-y-1 text-sm text-gray-600">
+                            <li>• Tablas en el PDF</li>
+                            <li>• Texto con números</li>
+                            <li>• Listas numeradas</li>
+                            <li>• Datos en párrafos</li>
+                        </ul>
+                    </div>
+                    
+                    <hr class="border-gray-300">
+                    
+                    <div>
+                        <h4 class="font-bold text-gray-800 mb-3 flex items-center space-x-2">
+                            <i class="fas fa-exclamation-triangle text-red-600"></i>
+                            <span>Limitaciones</span>
+                        </h4>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li><strong class="text-gray-800">PDF escaneados:</strong> No se pueden procesar</li>
+                            <li><strong class="text-gray-800">Imágenes:</strong> Los números en imágenes no se extraen</li>
+                            <li><strong class="text-gray-800">Formato complejo:</strong> Puede afectar la extracción</li>
+                            <li><strong class="text-gray-800">Protección:</strong> PDF protegidos no se pueden leer</li>
+                        </ul>
+                    </div>
+                    
+                    <hr class="border-gray-300">
+                    
+                    <div>
+                        <h4 class="font-bold text-gray-800 mb-3 flex items-center space-x-2">
+                            <i class="fas fa-sliders-h text-red-600"></i>
+                            <span>Configuración de Intervalos</span>
+                        </h4>
+                        <p class="text-sm text-gray-600 mb-2">
+                            Después de extraer los datos, puedes configurar cómo agruparlos:
+                        </p>
+                        <ul class="space-y-1 text-sm text-gray-600">
+                            <li><strong class="text-gray-800">Automático:</strong> El sistema decide el número de intervalos</li>
+                            <li><strong class="text-gray-800">Manual:</strong> Tu especificas cuántos intervalos usar</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateFileName(input) {
+    const fileName = document.getElementById('fileName');
+    if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const size = (file.size / 1024 / 1024).toFixed(2);
+        fileName.innerHTML = `<i class="fas fa-file-pdf text-red-600 mr-2"></i><strong>Archivo seleccionado:</strong> ${file.name} (${size} MB)`;
+        fileName.classList.add('text-red-700', 'font-medium');
+    }
+}
+</script>
+{% endblock %}

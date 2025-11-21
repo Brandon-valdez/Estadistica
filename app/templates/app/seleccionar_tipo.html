@@ -1,0 +1,225 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Seleccionar Tipo de Entrada{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <!-- Breadcrumb -->
+    <nav class="flex mb-6" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-1 md:space-x-3">
+            <li class="inline-flex items-center">
+                <a href="{% url 'index' %}" class="inline-flex items-center text-gray-700 hover:text-indigo-600 transition">
+                    <i class="fas fa-home mr-2"></i>
+                    Inicio
+                </a>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                    <span class="text-gray-500">Seleccionar Tipo</span>
+                </div>
+            </li>
+        </ol>
+    </nav>
+    
+    <!-- Header -->
+    <div class="text-center mb-12">
+        <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-question-circle text-indigo-600"></i>
+            ¿Cómo quieres ingresar los datos?
+        </h1>
+        <p class="text-xl text-gray-600">
+            Elige el método que prefieras para crear tu dataset
+        </p>
+    </div>
+
+    <!-- Options Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto mb-8">
+        <!-- Cargar PDF -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-pink-500 card-hover">
+            <div class="bg-gradient-to-br from-pink-500 to-pink-600 p-6 text-white">
+                <div class="flex justify-center mb-4">
+                    <div class="bg-white/20 p-4 rounded-full backdrop-blur-sm">
+                        <i class="fas fa-file-pdf text-6xl"></i>
+                    </div>
+                </div>
+                <h3 class="text-2xl font-bold text-center">Cargar Archivo PDF</h3>
+            </div>
+
+            <div class="p-8">
+                <p class="text-gray-600 mb-6 text-center">
+                    Sube un archivo PDF que contenga datos numéricos (tablas o texto). Intentaremos extraer los números automáticamente.
+                </p>
+
+                <ul class="space-y-3 mb-8">
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+                        <span class="text-gray-700">Ideal para PDFs con tablas o listas de números</span>
+                    </li>
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+                        <span class="text-gray-700">Se intentará extraer automáticamente los números</span>
+                    </li>
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+                        <span class="text-gray-700">Si falla, puedes convertir el PDF a CSV y usar esa opción</span>
+                    </li>
+                </ul>
+
+                <a href="{% url 'carga_pdf' %}" 
+                   class="block w-full bg-gradient-to-r from-pink-600 to-pink-700 text-white text-center py-4 rounded-xl font-bold text-lg hover:from-pink-700 hover:to-pink-800 transition btn-hover shadow-lg">
+                    <i class="fas fa-file-import mr-2"></i>Subir PDF
+                </a>
+            </div>
+        </div>
+
+        <!-- Cargar Excel -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-emerald-500 card-hover">
+            <div class="bg-gradient-to-br from-emerald-500 to-emerald-600 p-6 text-white">
+                <div class="flex justify-center mb-4">
+                    <div class="bg-white/20 p-4 rounded-full backdrop-blur-sm">
+                        <i class="fas fa-file-excel text-6xl"></i>
+                    </div>
+                </div>
+                <h3 class="text-2xl font-bold text-center">Cargar Archivo Excel</h3>
+            </div>
+
+            <div class="p-8">
+                <p class="text-gray-600 mb-6 text-center">
+                    Sube un archivo Excel (.xlsx o .xls) con tus datos. Perfecto para datos estructurados en hojas de cálculo.
+                </p>
+
+                <ul class="space-y-3 mb-8">
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+                        <span class="text-gray-700">Archivos Excel nativos (.xlsx, .xls)</span>
+                    </li>
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+                        <span class="text-gray-700">Selección de hojas y columnas</span>
+                    </li>
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+                        <span class="text-gray-700">Soporte para múltiples hojas</span>
+                    </li>
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+                        <span class="text-gray-700">Importación automática</span>
+                    </li>
+                </ul>
+
+                <a href="{% url 'carga_excel' %}" 
+                   class="block w-full bg-gradient-to-r from-emerald-600 to-emerald-700 text-white text-center py-4 rounded-xl font-bold text-lg hover:from-emerald-700 hover:to-emerald-800 transition btn-hover shadow-lg">
+                    <i class="fas fa-file-excel mr-2"></i>Cargar Archivo Excel
+                </a>
+            </div>
+        </div>
+        
+        <!-- Entrada Manual -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-indigo-500 card-hover">
+            <div class="bg-gradient-to-br from-indigo-500 to-indigo-600 p-6 text-white">
+                <div class="flex justify-center mb-4">
+                    <div class="bg-white/20 p-4 rounded-full backdrop-blur-sm">
+                        <i class="fas fa-keyboard text-6xl"></i>
+                    </div>
+                </div>
+                <h3 class="text-2xl font-bold text-center">Entrada Manual</h3>
+            </div>
+            
+            <div class="p-8">
+                <p class="text-gray-600 mb-6 text-center">
+                    Ingresa los datos directamente escribiéndolos en un formulario. 
+                    Ideal para conjuntos pequeños de datos o cuando quieres tipear los números directamente.
+                </p>
+                
+                <ul class="space-y-3 mb-8">
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+                        <span class="text-gray-700">Rápido para pocos datos</span>
+                    </li>
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+                        <span class="text-gray-700">Sin necesidad de archivos</span>
+                    </li>
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+                        <span class="text-gray-700">Copia y pega desde Excel</span>
+                    </li>
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+                        <span class="text-gray-700">Números separados por comas</span>
+                    </li>
+                </ul>
+                
+                <a href="{% url 'entrada_manual' %}" 
+                   class="block w-full bg-gradient-to-r from-indigo-600 to-indigo-700 text-white text-center py-4 rounded-xl font-bold text-lg hover:from-indigo-700 hover:to-indigo-800 transition btn-hover shadow-lg">
+                    <i class="fas fa-edit mr-2"></i>Ingresar Manualmente
+                </a>
+            </div>
+        </div>
+
+        <!-- Carga CSV -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-green-500 card-hover">
+            <div class="bg-gradient-to-br from-green-500 to-green-600 p-6 text-white">
+                <div class="flex justify-center mb-4">
+                    <div class="bg-white/20 p-4 rounded-full backdrop-blur-sm">
+                        <i class="fas fa-file-upload text-6xl"></i>
+                    </div>
+                </div>
+                <h3 class="text-2xl font-bold text-center">Cargar Archivo CSV</h3>
+            </div>
+            
+            <div class="p-8">
+                <p class="text-gray-600 mb-6 text-center">
+                    Sube un archivo CSV con tus datos. Perfecto para grandes conjuntos de datos 
+                    o cuando ya tienes los datos en una hoja de cálculo.
+                </p>
+                
+                <ul class="space-y-3 mb-8">
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+                        <span class="text-gray-700">Grandes cantidades de datos</span>
+                    </li>
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+                        <span class="text-gray-700">Archivos separados por comas</span>
+                    </li>
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+                        <span class="text-gray-700">Importación automática</span>
+                    </li>
+                    <li class="flex items-start space-x-3">
+                        <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+                        <span class="text-gray-700">Selección de columnas</span>
+                    </li>
+                </ul>
+                
+                <a href="{% url 'carga_csv' %}" 
+                   class="block w-full bg-gradient-to-r from-green-600 to-green-700 text-white text-center py-4 rounded-xl font-bold text-lg hover:from-green-700 hover:to-green-800 transition btn-hover shadow-lg">
+                    <i class="fas fa-cloud-upload-alt mr-2"></i>Cargar Archivo CSV
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Card -->
+    <div class="max-w-4xl mx-auto">
+        <div class="bg-blue-50 border-l-4 border-blue-500 rounded-lg p-6 shadow-md">
+            <div class="flex items-start space-x-4">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-info-circle text-3xl text-blue-500"></i>
+                </div>
+                <div>
+                    <h5 class="text-lg font-bold text-gray-800 mb-2">
+                        Información
+                    </h5>
+                    <p class="text-gray-700">
+                        Ambos métodos te permitirán calcular automáticamente la distribución de frecuencias, 
+                        incluyendo intervalos de clase, frecuencia absoluta, relativa y acumulada con gráficos profesionales.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
